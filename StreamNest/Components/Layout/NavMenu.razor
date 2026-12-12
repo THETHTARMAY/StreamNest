@@ -1,0 +1,52 @@
+@* REPLACES the template's Components/Layout/NavMenu.razor (delete NavMenu.razor.css) *@
+@using Microsoft.AspNetCore.Components.Authorization
+@implements IDisposable
+@inject NavigationManager NavigationManager
+
+<header class="sn-header">
+    <nav class="container-xl d-flex align-items-center flex-wrap gap-3 py-2">
+        <a class="sn-logo" href="">Stream<span>Nest</span></a>
+
+        <NavLink class="sn-link" href="" Match="NavLinkMatch.All">Home</NavLink>
+        <NavLink class="sn-link" href="movies">Browse</NavLink>
+        <NavLink class="sn-link" href="plans">Plans</NavLink>
+        <AuthorizeView Roles="Admin">
+            <NavLink class="sn-link" href="admin">Admin</NavLink>
+        </AuthorizeView>
+
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <AuthorizeView>
+                <Authorized>
+                    <NavLink class="sn-link" href="Account/Manage">@context.User.Identity?.Name</NavLink>
+                    <form action="Account/Logout" method="post" class="m-0">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                        <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
+                    </form>
+                </Authorized>
+                <NotAuthorized>
+                    <a class="btn btn-sm btn-outline-light" href="Account/Login">Log in</a>
+                    <a class="btn btn-sm btn-sn" href="Account/Register">Sign up</a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </nav>
+</header>
+
+@code {
+    private string? currentUrl;
+
+    protected override void OnInitialized()
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    public void Dispose() => NavigationManager.LocationChanged -= OnLocationChanged;
+}

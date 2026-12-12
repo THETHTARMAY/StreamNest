@@ -1,0 +1,86 @@
+@* REPLACES the template's Components/Pages/Home.razor *@
+@page "/"
+@using Microsoft.AspNetCore.Components.Authorization
+@using StreamNest.Models
+@using StreamNest.Services
+@using StreamNest.Components.Shared
+@inject MovieService MovieService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>StreamNest – Home</PageTitle>
+
+@if (movies is null)
+{
+    <p class="text-muted">Loading movies…</p>
+}
+else
+{
+    @if (featured is not null)
+    {
+        <section class="sn-hero mb-5" style="background: linear-gradient(120deg, #1d1f2b 30%, #e8505b33);">
+            <div class="sn-hero-text">
+                <div class="text-uppercase small text-light opacity-75">New Release</div>
+                <h1 class="display-5 fw-bold text-white">@featured.Title</h1>
+                <div class="text-light mb-2">
+                    @featured.ReleaseYear · @featured.Duration min ·
+                    @string.Join(", ", featured.MovieGenres.Select(g => g.Genre?.Name))
+                    <AgeBadge Rating="featured.AgeRating" />
+                </div>
+                <p class="text-light opacity-75">@featured.Description</p>
+                <a class="btn btn-sn" href="movies/@featured.MovieId">More info</a>
+            </div>
+        </section>
+    }
+
+    <h2 class="sn-section-title">Trending Now</h2>
+    <div class="sn-grid mb-5">
+        @foreach (var movie in trending)
+        {
+            <MovieCard Movie="movie" />
+        }
+    </div>
+
+    <h2 class="sn-section-title">Browse by Genre</h2>
+    <div class="d-flex flex-wrap gap-2 mb-5">
+        @foreach (var genre in genres)
+        {
+            <a class="sn-chip" href="movies?genre=@genre.GenreId">@genre.Name</a>
+        }
+    </div>
+
+    @if (isGuest)
+    {
+        <section class="sn-cta">
+            <h3 class="h4">Stop scrolling, start watching.</h3>
+            <p class="mb-3">Create a free account to get recommendations that tell you <em>why</em> we picked each movie.
+                Guests can only see titles rated PG13 and below.</p>
+            <a class="btn btn-sn" href="Account/Register">Sign up</a>
+        </section>
+    }
+}
+
+@code {
+    private List<Movie>? movies;
+    private List<Movie> trending = [];
+    private List<Genre> genres = [];
+    private Movie? featured;
+    private bool isGuest = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+        isGuest = auth.User.Identity?.IsAuthenticated != true;
+
+        var viewerAge = await MovieService.GetViewerAgeAsync(auth.User);
+        movies = await MovieService.GetMoviesAsync(viewerAge);
+        genres = await MovieService.GetGenresAsync();
+
+        // Banner shows the newest movie (latest release year, then most recently added)
+        featured = movies.OrderByDescending(m => m.ReleaseYear).ThenByDescending(m => m.CreatedAt).FirstOrDefault();
+        trending = movies
+            .OrderByDescending(m => m.AverageRating)
+            .ThenByDescending(m => m.ReleaseYear)
+            .Take(8)
+            .ToList();
+    }
+}

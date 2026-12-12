@@ -1,0 +1,10 @@
+@using StreamNest.Models
+
+@if (Rating is not null)
+{
+    <span class="age-badge age-@Rating.Code.ToLowerInvariant()" title="@Rating.Description">@Rating.Code</span>
+}
+
+@code {
+    [Parameter] public AgeRating? Rating { get; set; }
+}

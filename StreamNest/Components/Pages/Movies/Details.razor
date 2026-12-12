@@ -1,0 +1,107 @@
+@page "/movies/{Id:int}"
+@using Microsoft.AspNetCore.Components.Authorization
+@using StreamNest.Models
+@using StreamNest.Services
+@using StreamNest.Components.Shared
+@inject MovieService MovieService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>StreamNest – @(movie?.Title ?? "Movie")</PageTitle>
+
+@if (notFound)
+{
+    <div class="alert alert-warning">Sorry, that movie could not be found. <a href="movies">Back to Browse</a></div>
+}
+else if (movie is not null)
+{
+    <a href="movies" class="small text-decoration-none">← Back to Browse</a>
+
+    <div class="row g-4 mt-1">
+        <div class="col-md-4 col-lg-3">
+            <MovieCard Movie="movie" />
+        </div>
+
+        <div class="col-md-8 col-lg-9">
+            <h1 class="h2 mb-1">@movie.Title</h1>
+            <div class="text-muted mb-2">
+                @movie.ReleaseYear · @movie.Duration min · <AgeBadge Rating="movie.AgeRating" />
+                @if (movie.AverageRating > 0)
+                {
+                    <span> · ★ @movie.AverageRating (@movie.Reviews.Count reviews)</span>
+                }
+            </div>
+            <div class="mb-3">
+                @foreach (var mg in movie.MovieGenres)
+                {
+                    <a class="sn-chip me-1" href="movies?genre=@mg.GenreId">@mg.Genre?.Name</a>
+                }
+            </div>
+
+            <p>@movie.Description</p>
+            <p class="small mb-1"><strong>Country:</strong> @(movie.Country?.Name ?? "–")</p>
+            <p class="small mb-1"><strong>Director:</strong> @(movie.Director ?? "–")</p>
+            <p class="small"><strong>Cast:</strong> @(movie.CastList ?? "–")</p>
+
+            @* ---------- Age-rating rule ---------- *@
+            @if (!isLoggedIn)
+            {
+                <div class="alert alert-info">
+                    <a href="Account/Login?ReturnUrl=movies/@movie.MovieId">Log in</a> or
+                    <a href="Account/Register">sign up</a> to watch this movie.
+                </div>
+            }
+            else if (!canWatch)
+            {
+                <div class="alert alert-danger">
+                    <strong>Restricted.</strong> This movie is rated @movie.AgeRating?.Code
+                    (@movie.AgeRating?.Description). You must be at least @movie.AgeRating?.MinAge years old to watch it.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success">✔ You meet the age requirement for this movie.</div>
+            }
+
+            <h2 class="h5 mt-4">Reviews</h2>
+            @if (movie.Reviews.Count == 0)
+            {
+                <p class="text-muted">No reviews yet.</p>
+            }
+            else
+            {
+                @foreach (var review in movie.Reviews.OrderByDescending(r => r.CreatedAt))
+                {
+                    <div class="border rounded p-2 mb-2">
+                        <strong>@review.User?.FullName</strong> <span class="text-warning">@(new string('★', review.Rating))</span>
+                        <div class="small">@review.Comment</div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Movie? movie;
+    private bool notFound;
+    private bool isLoggedIn;
+    private bool canWatch;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        movie = await MovieService.GetMovieAsync(Id);
+        notFound = movie is null;
+        if (movie is null) return;
+
+        var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+        isLoggedIn = auth.User.Identity?.IsAuthenticated == true;
+
+        if (isLoggedIn)
+        {
+            var age = await MovieService.GetViewerAgeAsync(auth.User);
+            canWatch = AgeHelper.CanWatch(age, movie.AgeRating?.MinAge ?? 0);
+        }
+    }
+}

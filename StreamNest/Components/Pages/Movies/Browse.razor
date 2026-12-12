@@ -1,0 +1,114 @@
+@page "/movies"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
+@using StreamNest.Models
+@using StreamNest.Services
+@using StreamNest.Components.Shared
+@inject MovieService MovieService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>StreamNest – Browse</PageTitle>
+
+<h1 class="h3 mb-3">Browse Movies</h1>
+
+<div class="row g-4">
+    <aside class="col-md-3">
+        <div class="sn-filter">
+            <label class="form-label fw-semibold" for="search">Search</label>
+            <input id="search" class="form-control mb-3" placeholder="Title or cast…"
+                   @bind="search" @bind:event="oninput" @bind:after="ApplyFiltersAsync" />
+
+            <label class="form-label fw-semibold" for="genre">Genre</label>
+            <select id="genre" class="form-select mb-3" @bind="genreId" @bind:after="ApplyFiltersAsync">
+                <option value="">All genres</option>
+                @foreach (var g in genres)
+                {
+                    <option value="@g.GenreId">@g.Name</option>
+                }
+            </select>
+
+            <label class="form-label fw-semibold" for="country">Country</label>
+            <select id="country" class="form-select mb-3" @bind="countryId" @bind:after="ApplyFiltersAsync">
+                <option value="">All countries</option>
+                @foreach (var c in countries)
+                {
+                    <option value="@c.CountryId">@c.Name</option>
+                }
+            </select>
+
+            <label class="form-label fw-semibold" for="rating">Age rating</label>
+            <select id="rating" class="form-select mb-3" @bind="ageRatingId" @bind:after="ApplyFiltersAsync">
+                <option value="">All ratings</option>
+                @foreach (var r in ageRatings)
+                {
+                    <option value="@r.AgeRatingId">@r.Code</option>
+                }
+            </select>
+
+            <button class="btn btn-outline-secondary w-100" @onclick="ClearAsync">Clear filters</button>
+        </div>
+    </aside>
+
+    <section class="col-md-9">
+        @if (results is null)
+        {
+            <p class="text-muted">Loading…</p>
+        }
+        else if (results.Count == 0)
+        {
+            <div class="alert alert-secondary">No movies match your filters. Try clearing some of them.</div>
+        }
+        else
+        {
+            <p class="text-muted small">@results.Count movie(s) found</p>
+            <div class="sn-grid">
+                @foreach (var movie in results)
+                {
+                    <MovieCard Movie="movie" @key="movie.MovieId" />
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "genre")]
+    public int? GenreFromQuery { get; set; }
+
+    private string? search;
+    private int? genreId;
+    private int? countryId;
+    private int? ageRatingId;
+
+    private int viewerAge;
+    private List<Movie>? results;
+    private List<Genre> genres = [];
+    private List<AgeRating> ageRatings = [];
+    private List<Country> countries = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+        viewerAge = await MovieService.GetViewerAgeAsync(auth.User);
+
+        genres = await MovieService.GetGenresAsync();
+        // Only offer age ratings this viewer is allowed to see.
+        ageRatings = (await MovieService.GetAgeRatingsAsync()).Where(r => r.MinAge <= viewerAge).ToList();
+        countries = await MovieService.GetCountriesWithMoviesAsync();
+
+        genreId = GenreFromQuery;
+        await ApplyFiltersAsync();
+    }
+
+    private async Task ApplyFiltersAsync()
+    {
+        results = await MovieService.GetMoviesAsync(viewerAge, new MovieFilter(search, genreId, countryId, ageRatingId));
+    }
+
+    private async Task ClearAsync()
+    {
+        search = null;
+        genreId = countryId = ageRatingId = null;
+        await ApplyFiltersAsync();
+    }
+}

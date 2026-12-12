@@ -1,0 +1,32 @@
+@page "/plans"
+@using StreamNest.Models
+@using StreamNest.Services
+@inject MovieService MovieService
+
+<PageTitle>StreamNest – Plans</PageTitle>
+
+<h1 class="h3 text-center">Choose Your Subscription Plan</h1>
+<p class="text-center text-muted mb-4">Every plan includes personalised recommendations with reasons.</p>
+
+<div class="row g-4 justify-content-center">
+    @foreach (var plan in plans)
+    {
+        <div class="col-md-4 col-lg-3">
+            <div class="sn-plan h-100">
+                <h2 class="h5">@plan.Name</h2>
+                <div class="sn-price">S$@plan.MonthlyPrice.ToString("0.00")<small>/month</small></div>
+                <ul class="list-unstyled small my-3">
+                    <li>✔ @plan.VideoQuality video quality</li>
+                    <li>✔ @plan.MaxScreens screen(s) at a time</li>
+                    <li>✔ @plan.Description</li>
+                </ul>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<SubscriptionPlan> plans = [];
+
+    protected override async Task OnInitializedAsync() => plans = await MovieService.GetPlansAsync();
+}

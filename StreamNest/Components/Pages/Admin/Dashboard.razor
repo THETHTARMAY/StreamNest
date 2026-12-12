@@ -1,0 +1,51 @@
+@page "/admin"
+@attribute [Authorize(Roles = "Admin")]
+@using Microsoft.AspNetCore.Authorization
+@using StreamNest.Models
+@using StreamNest.Services
+@using StreamNest.Components.Shared
+@inject MovieService MovieService
+
+<PageTitle>StreamNest – Admin Dashboard</PageTitle>
+
+<h1 class="h3 mb-4">Admin Dashboard</h1>
+
+@if (stats is not null)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg"><div class="sn-stat"><div class="sn-stat-n">@stats.Movies</div><div>Movies</div></div></div>
+        <div class="col-6 col-lg"><div class="sn-stat"><div class="sn-stat-n">@stats.Genres</div><div>Genres</div></div></div>
+        <div class="col-6 col-lg"><div class="sn-stat"><div class="sn-stat-n">@stats.Viewers</div><div>Viewers</div></div></div>
+        <div class="col-6 col-lg"><div class="sn-stat"><div class="sn-stat-n">@stats.ActiveSubscriptions</div><div>Active subscriptions</div></div></div>
+        <div class="col-6 col-lg"><div class="sn-stat"><div class="sn-stat-n">@stats.Reviews</div><div>Reviews</div></div></div>
+    </div>
+}
+
+<h2 class="h5">Movie catalogue</h2>
+<table class="table table-sm align-middle">
+    <thead class="table-light">
+        <tr><th>Title</th><th>Year</th><th>Genres</th><th>Age rating</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var m in movies)
+        {
+            <tr>
+                <td><a href="movies/@m.MovieId">@m.Title</a></td>
+                <td>@m.ReleaseYear</td>
+                <td>@string.Join(", ", m.MovieGenres.Select(g => g.Genre?.Name))</td>
+                <td><AgeBadge Rating="m.AgeRating" /></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private DashboardStats? stats;
+    private List<Movie> movies = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        stats = await MovieService.GetDashboardStatsAsync();
+        movies = await MovieService.GetMoviesAsync(viewerAge: 99); // admins see every movie
+    }
+}

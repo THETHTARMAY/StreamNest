@@ -1,0 +1,36 @@
+@using StreamNest.Models
+
+<a class="sn-card" href="movies/@Movie.MovieId">
+    <div class="sn-poster" style="@PosterStyle">
+        @if (string.IsNullOrEmpty(Movie.PosterUrl))
+        {
+            <span class="sn-poster-title">@Movie.Title</span>
+        }
+        <div class="sn-poster-badge"><AgeBadge Rating="Movie.AgeRating" /></div>
+    </div>
+    <div class="sn-card-body">
+        <div class="sn-card-title">@Movie.Title</div>
+        <div class="sn-card-meta">
+            @Movie.ReleaseYear · @string.Join(", ", Movie.MovieGenres.Select(mg => mg.Genre?.Name))
+            @if (Movie.AverageRating > 0)
+            {
+                <span> · ★ @Movie.AverageRating</span>
+            }
+        </div>
+    </div>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public Movie Movie { get; set; } = default!;
+
+    // Until real posters are uploaded, each movie gets its own colour gradient.
+    private static readonly string[] Gradients =
+    [
+        "#3a1c71, #d76d77", "#0f2027, #2c5364", "#1d4350, #a43931", "#232526, #414345",
+        "#4b134f, #c94b4b", "#141e30, #243b55", "#3e5151, #decba4", "#2c3e50, #4ca1af"
+    ];
+
+    private string PosterStyle => string.IsNullOrEmpty(Movie.PosterUrl)
+        ? $"background: linear-gradient(135deg, {Gradients[Movie.MovieId % Gradients.Length]});"
+        : $"background-image: url('{Movie.PosterUrl}'); background-size: cover; background-position: center;";
+}

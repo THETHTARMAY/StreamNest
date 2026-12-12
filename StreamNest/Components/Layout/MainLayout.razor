@@ -1,0 +1,20 @@
+@* REPLACES the template's Components/Layout/MainLayout.razor *@
+@inherits LayoutComponentBase
+
+<NavMenu />
+
+<main class="sn-main">
+    <div class="container-xl py-4">
+        @Body
+    </div>
+</main>
+
+<footer class="sn-footer">
+    <div class="container-xl">© 2026 StreamNest Pte Ltd · ESE3014 Full Stack Development project</div>
+</footer>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

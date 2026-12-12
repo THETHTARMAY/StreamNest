@@ -1,0 +1,61 @@
+/* StreamNest theme. Linked from Components/App.razor */
+:root {
+    --sn-dark: #1d1f2b;
+    --sn-accent: #e8505b;
+    --sn-accent-dark: #c93c47;
+    --sn-muted: #6b6f85;
+}
+
+body { background: #f6f6f9; }
+
+/* ---------- header / footer ---------- */
+.sn-header { background: var(--sn-dark); position: sticky; top: 0; z-index: 100; }
+.sn-logo { color: #fff; font-weight: 700; font-size: 1.4rem; text-decoration: none; margin-right: .5rem; }
+.sn-logo span { color: var(--sn-accent); }
+.sn-link { color: #c9cbd6; text-decoration: none; padding: .25rem 0; border-bottom: 2px solid transparent; }
+.sn-link:hover { color: #fff; }
+.sn-link.active { color: #fff; border-bottom-color: var(--sn-accent); }
+.sn-main { min-height: calc(100vh - 120px); }
+.sn-footer { color: var(--sn-muted); font-size: .85rem; padding: 1.5rem 0; border-top: 1px solid #e3e3ea; }
+
+/* ---------- buttons / chips ---------- */
+.btn-sn { background: var(--sn-accent); border-color: var(--sn-accent); color: #fff; }
+.btn-sn:hover, .btn-sn:focus { background: var(--sn-accent-dark); border-color: var(--sn-accent-dark); color: #fff; }
+.sn-chip { display: inline-block; padding: .3rem .8rem; border-radius: 999px; background: #eceef5; color: #333;
+           text-decoration: none; font-size: .85rem; }
+.sn-chip:hover { background: var(--sn-accent); color: #fff; }
+
+/* ---------- home ---------- */
+.sn-hero { border-radius: 16px; padding: 3rem 2.5rem; min-height: 280px; display: flex; align-items: center; }
+.sn-hero-text { max-width: 620px; }
+.sn-section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; }
+.sn-cta { background: #fff; border: 1px solid #e3e3ea; border-radius: 12px; padding: 1.5rem; }
+
+/* ---------- movie cards ---------- */
+.sn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.1rem; }
+.sn-card { display: block; text-decoration: none; color: inherit; transition: transform .15s; }
+.sn-card:hover { transform: translateY(-3px); }
+.sn-poster { position: relative; aspect-ratio: 2 / 3; border-radius: 10px; display: flex; align-items: flex-end;
+             padding: .75rem; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.sn-poster-title { color: #fff; font-weight: 700; font-size: 1.05rem; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.sn-poster-badge { position: absolute; top: .5rem; right: .5rem; }
+.sn-card-body { padding: .45rem .1rem; }
+.sn-card-title { font-weight: 600; font-size: .95rem; }
+.sn-card-meta { color: var(--sn-muted); font-size: .8rem; }
+
+/* ---------- age-rating badges (IMDA colours are approximate) ---------- */
+.age-badge { display: inline-block; font-size: .72rem; font-weight: 700; padding: .12rem .45rem; border-radius: 4px; color: #fff; vertical-align: middle; }
+.age-g    { background: #2e9d4a; }
+.age-pg   { background: #e0a100; }
+.age-pg13 { background: #e07b00; }
+.age-nc16 { background: #d35400; }
+.age-m18  { background: #c0392b; }
+.age-r21  { background: #000; }
+
+/* ---------- browse / plans / admin ---------- */
+.sn-filter { background: #fff; border: 1px solid #e3e3ea; border-radius: 12px; padding: 1rem; position: sticky; top: 80px; }
+.sn-plan { background: #fff; border: 1px solid #e3e3ea; border-radius: 12px; padding: 1.5rem; text-align: center; }
+.sn-price { font-size: 2rem; font-weight: 700; }
+.sn-price small { font-size: .9rem; font-weight: 400; color: var(--sn-muted); }
+.sn-stat { background: #fff; border: 1px solid #e3e3ea; border-radius: 12px; padding: 1rem; }
+.sn-stat-n { font-size: 1.8rem; font-weight: 700; }
